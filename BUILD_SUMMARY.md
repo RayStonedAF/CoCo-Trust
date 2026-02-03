@@ -1,29 +1,38 @@
 # CoCo Monorepo - Complete Build Summary
 
+**GitHub Repository**: [CoCo-Trust](https://github.com/RayStonedAF/CoCo-Trust)
+
 ## ✅ Build Complete!
 
-A fully functional, runnable cooking companion app with two services has been created at `c:\CoCo`.
+A fully functional, runnable cooking companion app with two services has been successfully built and deployed.
 
 ---
 
 ## 📦 What Was Built
 
-### **Backend Service** (Node.js + Express on port 3001)
+### **Backend Service** (Node.js + Express on port 3002)
 
 **Core Files:**
-- ✅ `backend/src/server.js` - Express server with CORS, routing
-- ✅ `backend/src/routes/recipes.js` - Recipe API endpoints
+- ✅ `backend/src/server.js` - Express server with CORS, routing, and error handling
+- ✅ `backend/src/routes/recipes.js` - Recipe API endpoints with rate limiting
 - ✅ `backend/src/routes/ai.js` - AI endpoints for summaries and chat
-- ✅ `backend/src/services/mealdb.js` - TheMealDB integration with normalization
+- ✅ `backend/src/services/mealdb.js` - TheMealDB integration with caching & rate limiting
 - ✅ `backend/src/services/ollama.js` - Ollama AI integration with fallbacks
+- ✅ `backend/src/services/deepgram.js` - Speech-to-text integration (optional)
 - ✅ `backend/package.json` - Dependencies and scripts
 - ✅ `backend/.env.example` - Configuration template
 
+**Key Features:**
+- Rate limiting: 1-second delays between TheMealDB requests
+- Response caching: 1-hour TTL to prevent redundant API calls
+- Retry logic: Handles transient failures gracefully
+- Port: **3002** (updated from 3001)
+
 **API Endpoints:**
 - `GET /health` - Health check
-- `GET /api/recipes/random` - Random recipe
-- `GET /api/recipes/search?q=<query>` - Search recipes
-- `GET /api/recipes/:id` - Recipe by ID
+- `GET /api/recipes/random` - Random recipe with caching
+- `GET /api/recipes/search?q=<query>` - Search recipes with rate limiting
+- `GET /api/recipes/:id` - Recipe by ID with caching
 - `POST /api/ai/recipe-summary` - AI recipe summary
 - `POST /api/ai/chat` - Multi-turn chat with CoCo AI
 
@@ -39,6 +48,11 @@ A fully functional, runnable cooking companion app with two services has been cr
 - ✅ `frontend/package.json` - Dependencies and scripts
 - ✅ `frontend/.env.example` - Configuration template
 
+**Configuration:**
+- API Base URL: `http://localhost:3002` (updated from 3001)
+- Development Port: `5173`
+- HMR (Hot Module Replacement): Enabled for development
+
 **Pages (9 total):**
 1. ✅ `Splash.svelte` - Welcome screen (auto-navigates)
 2. ✅ `Home.svelte` - Daily recipe & recommendations
@@ -48,6 +62,7 @@ A fully functional, runnable cooking companion app with two services has been cr
 6. ✅ `Recipe.svelte` - Recipe details with tabs
 7. ✅ `Cooking.svelte` - Step-by-step guided cooking
 8. ✅ `Chat.svelte` - AI conversation interface
+9. ✅ `Loading.svelte` - Loading state display
 9. ✅ `Loading.svelte` - Loading screen
 
 **Reusable Components (12 total):**
@@ -63,16 +78,22 @@ A fully functional, runnable cooking companion app with two services has been cr
 10. ✅ `ChatBubble.svelte` - Chat message display
 11. ✅ `LoadingSpinner.svelte` - Loading indicator
 12. ✅ `ErrorBanner.svelte` - Error message display
+13. ✅ `LoadingSpinner.svelte` - Loading state indicator
+14. ✅ `PortionsControl.svelte` - Portion adjustment UI
+15. ✅ `SearchBar.svelte` - Search input with debouncing
 
-**State Management (4 stores):**
+**State Management (4 stores + 2 additional):**
 1. ✅ `userStore.js` - User name & settings (localStorage)
 2. ✅ `favoritesStore.js` - Favorite recipe IDs (localStorage)
 3. ✅ `triedStore.js` - Tried recipes count (localStorage)
 4. ✅ `portionsStore.js` - Per-recipe portions (localStorage)
+5. ✅ `locationStore.js` - Navigation location tracking
+6. ✅ `paramsStore.js` - Route parameters storage
 
 **Utilities:**
-- ✅ `src/lib/api.js` - Fetch-based API client
-- ✅ `src/global.css` - Dark brown theme styling
+- ✅ `src/lib/api.js` - Fetch-based API client with error handling
+- ✅ `src/lib/navigation.js` - Navigation utilities
+- ✅ `src/global.css` - Dark brown theme styling with responsive breakpoints
 
 ---
 
@@ -81,10 +102,12 @@ A fully functional, runnable cooking companion app with two services has been cr
 ### ✅ Hard Requirements
 - [x] Two services: frontend + backend
 - [x] External recipes API integrated via backend (TheMealDB)
-- [x] Frontend never calls external API directly
+- [x] Frontend never calls external API directly (all calls through backend proxy)
 - [x] Svelte components (clean, modular design)
 - [x] Multiple pages (9 routes implemented)
 - [x] No missing imports, no placeholder TODOs, fully runnable
+- [x] API rate limiting to prevent TheMealDB timeouts
+- [x] Response caching with 1-hour TTL
 
 ### ✅ Should-Have Requirements
 - [x] AI as a Service (Ollama integration with graceful fallbacks)
@@ -99,21 +122,36 @@ A fully functional, runnable cooking companion app with two services has been cr
 - [x] Responsive ingredient scaling
 - [x] AI-generated recipe summaries
 - [x] Multi-turn chat interface
+- [x] GitHub integration (CoCo-Trust repository)
+
+---
+
+## 🔧 Recent Improvements
+
+**API & Rate Limiting (Feb 2026):**
+- Fixed backend port from 3001 → 3002
+- Fixed frontend API URL to match backend port
+- Implemented 1-second rate limiting between TheMealDB requests
+- Added response caching with 1-hour TTL
+- Improved error handling for rate limit responses (429)
+- Sequential fetching in category calls to respect rate limits
 
 ---
 
 ## 🎯 Recipe Data Flow
 
 ```
-Frontend → Backend API → TheMealDB JSON
-            ↓
-         Normalize & enrich with:
-         - Ingredient extraction
-         - Step splitting
-         - Time/difficulty heuristics
-         - AI summaries (Ollama)
-            ↓
-         Return consistent Recipe shape to Frontend
+Frontend → Backend API (3002) → TheMealDB JSON
+                  ↓
+            Normalize & enrich with:
+            - Ingredient extraction & deduplication
+            - Step splitting from instructions
+            - Time/difficulty heuristics
+            - AI summaries (Ollama, with graceful fallback)
+            - Cache responses (1-hour TTL)
+            - Rate limiting (1-second delays)
+                  ↓
+            Return consistent Recipe shape to Frontend
 ```
 
 **Normalized Recipe Object:**

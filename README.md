@@ -2,40 +2,55 @@
 
 A full-stack monorepo application featuring a Svelte frontend and Node.js Express backend. CoCo is your personalized cooking companion that helps you discover recipes, follow cooking steps with AI guidance, and track your culinary adventures.
 
+**GitHub**: [CoCo-Trust](https://github.com/RayStonedAF/CoCo-Trust)
+
 ## 🎯 Features
 
-- **Recipe Discovery**: Search, browse, and explore recipes from TheMealDB
-- **AI-Powered Insights**: Get AI-generated recipe summaries and cooking assistance
+- **Recipe Discovery**: Search, browse, and explore recipes from TheMealDB with intelligent rate limiting
+- **AI-Powered Insights**: Get AI-generated recipe summaries and cooking assistance via Ollama
 - **Cooking Mode**: Step-by-step guided cooking with text-to-speech support
 - **Personal Profile**: Track favorites and recipes you've tried
 - **Responsive Design**: Works seamlessly on mobile and desktop
 - **Voice Control**: Optional voice input for hands-free interaction
+- **Caching & Performance**: 1-hour TTL caching prevents redundant API calls
+- **Rate Limiting**: 1-second delays between requests prevent TheMealDB timeouts
 
 ## 📁 Repository Structure
 
 ```
-coco/
-├── backend/              # Node.js + Express server (port 3001)
+coco-trust/
+├── backend/              # Node.js + Express server (port 3002)
 │   ├── src/
 │   │   ├── server.js     # Main server file
 │   │   ├── routes/       # API endpoints
+│   │   │   ├── recipes.js  # Recipe API endpoints
+│   │   │   └── ai.js       # AI endpoints
 │   │   └── services/     # External API & AI integrations
+│   │       ├── mealdb.js   # TheMealDB with caching & rate limiting
+│   │       ├── ollama.js   # Ollama AI integration
+│   │       └── deepgram.js # Speech-to-text (optional)
+│   ├── .env              # Environment configuration
 │   ├── package.json
 │   └── .env.example
 ├── frontend/             # Svelte + Vite app (port 5173)
 │   ├── src/
-│   │   ├── routes/       # Page components
-│   │   ├── components/   # Reusable UI components
-│   │   ├── stores/       # Svelte stores for state
-│   │   ├── lib/          # API client
+│   │   ├── routes/       # Page components (9 total)
+│   │   ├── components/   # Reusable UI components (12 total)
+│   │   ├── stores/       # Svelte stores for state (4 total)
+│   │   ├── lib/          # API client & utilities
 │   │   ├── App.svelte    # Main app component
 │   │   ├── main.js       # Entry point
 │   │   └── global.css    # Global styles
+│   ├── .env              # Environment configuration
 │   ├── index.html
 │   ├── vite.config.js
 │   ├── package.json
 │   └── .env.example
-└── README.md
+├── README.md             # This file
+├── SETUP_GUIDE.md        # Detailed setup instructions
+├── START_HERE.md         # Quick start guide
+├── BUILD_SUMMARY.md      # Architecture & build details
+└── package.json          # Workspace configuration
 ```
 
 ## 🚀 Quick Start
@@ -43,16 +58,18 @@ coco/
 ### Prerequisites
 
 - Node.js 16+ and npm
+- Git
 - (Optional) Ollama running locally for AI features
   - Download from [ollama.ai](https://ollama.ai)
   - After installation, run: `ollama run llama3`
 
 ### Installation
 
-#### 1. Clone/Setup the Repository
+#### 1. Clone the Repository
 
 ```bash
-cd coco
+git clone https://github.com/RayStonedAF/CoCo-Trust.git
+cd CoCo-Trust
 ```
 
 #### 2. Backend Setup
@@ -67,12 +84,12 @@ npm install
 cp .env.example .env
 
 # Start the backend
-npm run dev
+node src/server.js
 ```
 
-Backend will run on `http://localhost:3001`
+Backend will run on `http://localhost:3002`
 
-Check health: `curl http://localhost:3001/health`
+Check health: `curl http://localhost:3002/health`
 
 #### 3. Frontend Setup (in a new terminal)
 

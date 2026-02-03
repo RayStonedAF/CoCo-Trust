@@ -1,17 +1,27 @@
 # CoCo Development Setup Guide
 
+**GitHub Repository**: [CoCo-Trust](https://github.com/RayStonedAF/CoCo-Trust)
+
 ## One-Time Setup
 
 ### Prerequisites
 - Node.js 16+ ([Download](https://nodejs.org/))
 - npm (comes with Node.js)
 - (Optional) Ollama for AI ([Download](https://ollama.ai))
+- Git (for version control)
 
 ---
 
 ## Step-by-Step Setup
 
-### 1️⃣ Backend Setup
+### 1️⃣ Clone the Repository
+
+```bash
+git clone https://github.com/RayStonedAF/CoCo-Trust.git
+cd CoCo-Trust
+```
+
+### 2️⃣ Backend Setup
 
 Open a terminal and run:
 
@@ -26,21 +36,26 @@ npm install
 cp .env.example .env
 
 # Start development server
-npm run dev
+node src/server.js
 ```
 
 **Expected output:**
 ```
-🍳 CoCo backend running on port 3001
+🍳 CoCo backend running on port 3002
 📡 CORS enabled for http://localhost:5173
 🤖 Using Ollama at http://localhost:11434
 ```
 
-✅ **Backend Ready!** The server is now running at `http://localhost:3001`
+✅ **Backend Ready!** The server is now running at `http://localhost:3002`
+
+### Port Configuration
+- Backend runs on **port 3002** (configured in `backend/.env`)
+- Rate limiting: 1-second delay between TheMealDB API calls
+- Automatic caching with 1-hour TTL
 
 ---
 
-### 2️⃣ Frontend Setup
+### 3️⃣ Frontend Setup
 
 Open **another terminal** and run:
 
@@ -60,16 +75,21 @@ npm run dev
 
 **Expected output:**
 ```
-VITE v4.5.0  ready in ... ms
+VITE v4.5.14  ready in ... ms
 
 ➜  Local:   http://localhost:5173/
 ```
 
 ✅ **Frontend Ready!** Open your browser to `http://localhost:5173`
 
+### Environment Configuration
+- Frontend API Base URL: `http://localhost:3002` (set in `frontend/.env`)
+- Development port: `5173`
+- HMR enabled for hot module reloading
+
 ---
 
-### 3️⃣ (Optional) Setup Ollama for AI Features
+### 4️⃣ (Optional) Setup Ollama for AI Features
 
 If you want AI-powered recipe summaries and chat:
 
@@ -90,13 +110,32 @@ Backend will automatically detect Ollama and use it for AI features.
 ### 1. Backend Health Check
 
 ```bash
-curl http://localhost:3001/health
+curl http://localhost:3002/health
 ```
 
 Should return:
 ```json
 {"status":"ok","message":"CoCo backend is running"}
 ```
+
+### 2. Get Random Recipe
+
+```bash
+curl http://localhost:3002/api/recipes/random
+```
+
+Should return a recipe object with name, ingredients, and instructions.
+
+### 3. Frontend Access
+
+Open your browser and navigate to:
+```
+http://localhost:5173
+```
+
+---
+
+## 🔧 Troubleshooting
 
 ### 2. Try Getting a Random Recipe
 

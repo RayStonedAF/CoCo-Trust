@@ -4,6 +4,8 @@
 
 Your full-stack cooking companion application is complete and ready for immediate use.
 
+**GitHub Repository**: [CoCo-Trust](https://github.com/RayStonedAF/CoCo-Trust)
+
 ---
 
 ## 📦 What You Have
@@ -11,10 +13,11 @@ Your full-stack cooking companion application is complete and ready for immediat
 A **production-ready prototype** monorepo with:
 
 ```
-CoCo/
-├── Backend (Node.js + Express on port 3001)
+CoCo-Trust/
+├── Backend (Node.js + Express on port 3002)
 │   ├── Recipe API (TheMealDB integration)
 │   ├── AI endpoints (Ollama integration)
+│   ├── Rate limiting & caching for TheMealDB
 │   └── Graceful error handling
 │
 ├── Frontend (Svelte + Vite on port 5173)
@@ -38,7 +41,7 @@ CoCo/
 
 ### Terminal 1: Backend
 ```bash
-cd backend && npm install && npm run dev
+cd backend && npm install && node src/server.js
 ```
 
 ### Terminal 2: Frontend
@@ -61,6 +64,7 @@ http://localhost:5173
 - Search TheMealDB with real-time debouncing
 - Browse random daily recipe
 - Save & track favorites
+- Rate-limited API calls to prevent timeouts
 
 ✅ **AI-Powered** 
 - Generate recipe summaries with Ollama
@@ -84,6 +88,11 @@ http://localhost:5173
 - Count completed recipes
 - Measuring unit preference (metric/imperial)
 - Text-to-speech toggle
+
+✅ **Performance Optimizations**
+- Intelligent caching of API responses (1-hour TTL)
+- Rate limiting with 1-second delays between requests
+- Prevents TheMealDB timeouts and rate limiting
 
 ---
 
